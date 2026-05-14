@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FuelLog | Professional Dashboard</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo-section">
+            <div class="logo-icon">
+                <i data-lucide="fuel" style="color: white;"></i>
+            </div>
+            <div class="logo-text">
+                <h2>FUEL LOG</h2>
+                <p>DASHBOARD</p>
+            </div>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item"><a href="#" class="nav-link active" id="navDashboard"><i data-lucide="layout-grid"></i> Dashboard</a></li>
+            <li class="nav-item"><a href="/add-log" class="nav-link"><i data-lucide="droplet"></i> Refuels</a></li>
+            <li class="nav-item"><a href="#" class="nav-link" id="navReports"><i data-lucide="bar-chart-2"></i> Reports</a></li>
+            <li class="nav-item"><a href="#" class="nav-link" id="navVehicles"><i data-lucide="car"></i> Vehicles</a></li>
+            <li class="nav-item"><a href="#" class="nav-link" id="navSettings"><i data-lucide="settings"></i> Settings</a></li>
+        </ul>
+
+        <button class="btn" id="logoutBtn" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; width: 100%; justify-content: flex-start; gap: 1rem; border: none; padding: 0.875rem 1.25rem; border-radius: 14px; cursor: pointer; font-weight: 600;">
+            <i data-lucide="log-out"></i> Logout
+        </button>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-wrapper">
+        <div class="top-bar">
+            <div class="search-bar">
+                <i data-lucide="search"></i>
+                <input type="text" placeholder="Search logs, vehicles...">
+            </div>
+
+            <div class="user-profile">
+                <button class="btn btn-primary" onclick="window.location.href='/add-log'" style="padding: 0.6rem 1.2rem; font-size: 0.9rem;">
+                    <i data-lucide="plus"></i> New Refuel
+                </button>
+                <div class="user-info">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex" alt="Avatar" class="user-avatar">
+                    <div class="user-details">
+                        <h4 id="userNameDisplay">Alex R.</h4>
+                        <p>Premium User</p>
+                    </div>
+                </div>
+                <i data-lucide="bell" style="color: var(--text-muted); cursor: pointer;"></i>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <section id="dashboardSection" class="content-section">
+            <h2 class="dashboard-title">Dashboard</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card purple">
+                    <div class="stat-header">
+                        <span class="stat-label">Total Fuel Spent</span>
+                        <i data-lucide="fuel"></i>
+                    </div>
+                    <div class="stat-value" id="totalSpent">$0.00</div>
+                    <div class="stat-trend">+5.2% vs last month</div>
+                </div>
+                <div class="stat-card blue">
+                    <div class="stat-header">
+                        <span class="stat-label">Average Efficiency</span>
+                        <i data-lucide="leaf"></i>
+                    </div>
+                    <div class="stat-value" id="avgPrice">0.0 MPG</div>
+                    <div class="stat-trend">+2.1%</div>
+                </div>
+                <div class="stat-card cyan">
+                    <div class="stat-header">
+                        <span class="stat-label">Total Fuel</span>
+                        <i data-lucide="car"></i>
+                    </div>
+                    <div class="stat-value" id="totalFuel">0 L</div>
+                    <div class="stat-trend" id="lastRefuelDate">No refuels yet</div>
+                </div>
+            </div>
+
+            <div class="bottom-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Fuel Cost Trends (Last 6 Months)</span>
+                        <i data-lucide="more-horizontal" style="color: var(--text-muted); cursor: pointer;"></i>
+                    </div>
+                    <div style="height: 400px;">
+                        <canvas id="fuelChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Recent Fuel Logs</span>
+                        <i data-lucide="more-horizontal" style="color: var(--text-muted); cursor: pointer;"></i>
+                    </div>
+                    <div class="log-list" id="logList">
+                        <!-- Logs injected here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reportsSection" class="content-section" style="display: none;">
+            <h2 class="dashboard-title">Reports & Analytics</h2>
+            <div class="card" style="margin-bottom: 2rem;">
+                <div class="card-header">
+                    <span class="card-title">Monthly Consumption Breakdown</span>
+                </div>
+                <div style="height: 500px;">
+                    <canvas id="reportsChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Vehicles Section -->
+        <section id="vehiclesSection" class="content-section" style="display: none;">
+            <h2 class="dashboard-title">My Vehicles</h2>
+            <div class="stats-grid" id="vehicleList">
+                <!-- Vehicle cards will be injected here -->
+            </div>
+        </section>
+
+        <!-- Settings Section -->
+        <section id="settingsSection" class="content-section" style="display: none;">
+            <h2 class="dashboard-title">Settings</h2>
+            <div class="card" style="max-width: 600px;">
+                <div class="card-title" style="margin-bottom: 2rem;">Account Profile</div>
+                <div style="display: flex; gap: 2rem; align-items: center; margin-bottom: 2rem;">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex" style="width: 80px; height: 80px; border-radius: 24px; background: var(--grad-purple);">
+                    <div>
+                        <h3 id="settingsUserName" style="font-size: 1.25rem;">testuser</h3>
+                        <p style="color: var(--text-muted);">Premium Member since 2024</p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Measurement Unit</label>
+                    <select style="width: 100%; background: rgba(30, 41, 59, 0.5); border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem; color: white;">
+                        <option>Metric (Liters/km)</option>
+                        <option>Imperial (Gallons/miles)</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 1rem;">Save Settings</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="/static/js/main.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
